@@ -2,10 +2,13 @@ import '../css/app.css'
 
 import {createApp, h, nextTick} from 'vue'
 import {createInertiaApp, router} from '@inertiajs/vue3'
+import { createPinia } from 'pinia'
 import Layout from './Layouts/Layout.vue'
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers'
 import {Link} from "@inertiajs/vue3";
 import AppLink from "./Components/UI/AppLink.vue";
+
+const pinia = createPinia()
 
 const refreshAos = () => {
     window.requestAnimationFrame(() => {
@@ -31,6 +34,7 @@ createInertiaApp({
     setup({el, App, props, plugin}) {
         const app = createApp({render: () => h(App, props)})
             .use(plugin)
+            .use(pinia)
             .component('Link', Link)
             .component('AppLink', AppLink)
             .mount(el)
