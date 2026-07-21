@@ -7,7 +7,7 @@ import Layout from './Layouts/Layout.vue'
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers'
 import {Link} from "@inertiajs/vue3";
 import AppLink from "./Components/UI/AppLink.vue";
-import {Ziggy} from "./ziggy";
+import {ZiggyVue} from '../../vendor/tightenco/ziggy'
 
 const pinia = createPinia()
 
@@ -36,7 +36,7 @@ createInertiaApp({
         const app = createApp({render: () => h(App, props)})
             .use(plugin)
             .use(pinia)
-            .use(Ziggy)
+            .use(ZiggyVue)
             .component('Link', Link)
             .component('AppLink', AppLink)
             .mount(el)
