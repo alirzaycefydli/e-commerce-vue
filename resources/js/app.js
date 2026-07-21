@@ -1,16 +1,45 @@
 import '../css/app.css'
 
-import { createApp, h } from 'vue'
-import { createInertiaApp } from '@inertiajs/vue3'
+import {createApp, h, nextTick} from 'vue'
+import {createInertiaApp, router} from '@inertiajs/vue3'
+import Layout from './Layouts/Layout.vue'
+import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers'
+import {Link} from "@inertiajs/vue3";
+import AppLink from "./Components/UI/AppLink.vue";
+
+const refreshAos = () => {
+    window.requestAnimationFrame(() => {
+        if (window.AOS?.refreshHard) {
+            window.AOS.refreshHard()
+            return
+        }
+
+        if (window.AOS?.refresh) {
+            window.AOS.refresh()
+        }
+    })
+}
 
 createInertiaApp({
-    resolve: name => {
-        const pages = import.meta.glob('./Pages/**/*.vue')
-        return pages[`./Pages/${name}.vue`]()
-    },
+    resolve: (name) => resolvePageComponent(
+        `./Pages/${name}.vue`,
+        import.meta.glob('./Pages/**/*.vue'),
+    ).then((page) => {
+        page.default.layout ??= Layout
+        return page
+    }),
     setup({el, App, props, plugin}) {
-        createApp({render: () => h(App, props)})
+        const app = createApp({render: () => h(App, props)})
             .use(plugin)
+            .component('Link', Link)
+            .component('AppLink', AppLink)
             .mount(el)
+
+        nextTick(refreshAos)
+        router.on('navigate', () => {
+            nextTick(refreshAos)
+        })
+
+        return app
     },
-}).then(r =>{})
+}).then(() => {})
